@@ -1,0 +1,12 @@
+Flask==2.3.3
+requests==2.31.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+Pillow==10.0.1
+torch>=2.0.0
+torchvision>=0.15.0
+diffusers>=0.21.0
+transformers>=4.25.0
+accelerate>=0.20.0
+xformers
+pytrends

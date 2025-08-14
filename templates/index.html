@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Social Media Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>AI Social Media Content Assistant</h1>
+        <p>Generate trending content ideas powered by AI agents</p>
+    </header>
+
+    <main>
+        <div class="control-panel">
+            <button id="generate-btn" class="generate-button">
+                ✨ Generate Content Ideas
+            </button>
+            
+            <div id="loading-spinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p id="loading-text">AI agents are working their magic...</p>
+                <p id="loading-subtext">Generating real images with Stable Diffusion...</p>
+            </div>
+        </div>
+
+        <div id="results-container" class="results-container">
+            <!-- Generated content will appear here -->
+        </div>
+    </main>
+
+    <footer>
+        <p>Powered by Trend Spotter, Content Strategist & Approval Dashboard Agents</p>
+    </footer>
+
+    <script>
+        const generateBtn = document.getElementById('generate-btn');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const resultsContainer = document.getElementById('results-container');
+
+        generateBtn.addEventListener('click', async () => {
+            try {
+                // Show loading state
+                generateBtn.disabled = true;
+                generateBtn.textContent = 'Generating...';
+                loadingSpinner.style.display = 'block';
+                resultsContainer.innerHTML = '';
+
+                // Make API call to backend
+                const response = await fetch('/api/generate-content');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Display results
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error generating content:', error);
+                resultsContainer.innerHTML = `
+                    <div class="error-message">
+                        <h3>⚠️ Error</h3>
+                        <p>Failed to generate content: ${error.message}</p>
+                        <p>Please try again in a moment.</p>
+                    </div>
+                `;
+            } finally {
+                // Reset UI state
+                generateBtn.disabled = false;
+                generateBtn.textContent = '✨ Generate Content Ideas';
+                loadingSpinner.style.display = 'none';
+            }
+        });
+
+        function displayResults(data) {
+            const { trending_topic, brand, post_options } = data;
+
+            let html = `
+                <div class="results-header">
+                    <h2>🔥 Trending Topic: ${trending_topic}</h2>
+                    <p>Content ideas for <strong>${brand}</strong></p>
+                </div>
+            `;
+
+            post_options.forEach((post, index) => {
+                html += `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <h3>${post.platform} Post</h3>
+                            <span class="platform-badge ${post.platform.toLowerCase()}">${post.platform}</span>
+                        </div>
+                        
+                        <div class="post-content">
+                            <div class="caption-section">
+                                <h4>📝 Caption</h4>
+                                <p class="caption-text">${post.caption_text}</p>
+                            </div>
+
+                            <div class="image-section">
+                                <h4>🖼️ Generated Image</h4>
+                                ${post.image_url ? `<img src="${post.image_url}" alt="Generated social media post" class="generated-image" />` : '<p class="no-image">Image generation failed</p>'}
+                                <details class="image-prompt-details">
+                                    <summary>🎨 View Image Prompt</summary>
+                                    <p class="image-prompt">${post.image_prompt}</p>
+                                </details>
+                            </div>
+                            
+                            <div class="hashtags-section">
+                                <h4>🏷️ Hashtags</h4>
+                                <div class="hashtags">
+                                    ${post.hashtags.map(tag => `<span class="hashtag">${tag}</span>`).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="reasoning-section">
+                                <h4>💡 Strategy</h4>
+                                <p class="reasoning">${post.reasoning}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="post-actions">
+                            <button class="approve-btn" onclick="approvePost(this, ${index})">
+                                👍 Approve Post
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsContainer.innerHTML = html;
+        }
+
+        function approvePost(button, postIndex) {
+            button.textContent = '✅ Approved';
+            button.disabled = true;
+            button.classList.add('approved');
+            
+            // Add visual feedback
+            const card = button.closest('.post-card');
+            card.classList.add('approved-card');
+            
+            // Optional: You could send approval data to backend here
+            console.log(`Post ${postIndex} approved`);
+        }
+    </script>
+</body>
+</html>
